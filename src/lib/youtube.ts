@@ -399,11 +399,14 @@ const getFormatSelector = (format: RequestedDownloadFormat, quality: RequestedDo
   }
 
   if (quality === "best") {
-    return "best[ext=mp4]/22/18/bv*[ext=mp4]+ba[ext=m4a]/bv*+ba/best/b";
+    // MP4 is only broadly shareable when it contains H.264 video and AAC audio.
+    // Restrict selections by codec as well as container; an .mp4 extension alone
+    // can still contain codecs that WhatsApp and other apps reject.
+    return "best[vcodec^=avc1][acodec^=mp4a]/best[vcodec^=avc1][ext=mp4]/bv*[vcodec^=avc1]+ba[acodec^=mp4a]/22/18";
   }
 
   // Prefer combined format, then merge best video+audio (DASH sources like Reddit), then any single best
-  return `best[ext=mp4][height<=${ceiling}]/22/18/best[height<=${ceiling}]/bv*[ext=mp4][height<=${ceiling}]+ba[ext=m4a]/bv*[height<=${ceiling}]+ba/best/b`;
+  return `best[vcodec^=avc1][acodec^=mp4a][height<=${ceiling}]/best[vcodec^=avc1][ext=mp4][height<=${ceiling}]/bv*[vcodec^=avc1][height<=${ceiling}]+ba[acodec^=mp4a]/22/18`;
 };
 
 async function ensureYtDlpBinary() {
